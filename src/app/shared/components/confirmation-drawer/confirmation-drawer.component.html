@@ -1,0 +1,72 @@
+@if (open) {
+  <div class="drawer-backdrop" id="verification-drawer-backdrop" (click)="onBackdropClick()">
+    <aside
+      class="drawer-panel"
+      id="verification-confirmation-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-heading"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="drawer-header">
+        <div>
+          <span class="drawer-eyebrow">Statutory Attestation</span>
+          <h2 id="drawer-heading">Review Postal Destination Impact</h2>
+        </div>
+        <button
+          type="button"
+          id="drawer-close-btn"
+          class="icon-btn"
+          (click)="closed.emit()"
+          aria-label="Close drawer"
+        >
+          ×
+        </button>
+      </header>
+
+      <div class="drawer-content">
+        <p class="drawer-lead">
+          Updating the primary servicing address updates certified print dispatch for upcoming
+          1099-INT, 1099-DIV, W-2, and 1098 filings under account <strong>MFS-8841-209</strong>.
+        </p>
+
+        @if (candidateAddress) {
+          <div class="address-diff-box">
+            <span class="diff-label">Proposed Verified Mailing Address</span>
+            <p class="diff-line">{{ candidateAddress.line1 }}</p>
+            <p class="diff-line">
+              {{ candidateAddress.city }}, {{ candidateAddress.state }} {{ candidateAddress.postalCode }}
+            </p>
+            <p class="token-meta mono">
+              Token: {{ verificationToken || 'Unverified / Pending' }}
+            </p>
+          </div>
+        }
+
+        <p class="compliance-footnote">
+          Changes committed prior to 23:59 UTC are included in the nightly custody print extract.
+          Retain audit confirmation for regulatory examination records.
+        </p>
+      </div>
+
+      <footer class="drawer-footer">
+        <button
+          type="button"
+          id="drawer-cancel-btn"
+          class="btn-secondary"
+          (click)="closed.emit()"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="drawer-confirm-btn"
+          class="btn-primary"
+          (click)="onConfirm()"
+        >
+          Attest &amp; Commit Address
+        </button>
+      </footer>
+    </aside>
+  </div>
+}

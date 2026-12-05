@@ -1,0 +1,36 @@
+<section
+  class="tax-banner-card"
+  id="tax-delivery-banner"
+  data-testid="tax-delivery-banner"
+  aria-labelledby="tax-banner-heading"
+>
+  <div class="banner-header">
+    <span class="banner-tag">Statutory Dispatch</span>
+    <span class="account-code mono">{{ accountSummary().accountId }}</span>
+  </div>
+
+  <h2 id="tax-banner-heading" class="banner-title">1099-INT Mailing Address</h2>
+  <p class="banner-description">
+    Certified year-end 1099-INT, 1099-DIV, W-2, and 1098 paper statements are routed to the
+    active account address below:
+  </p>
+
+  <div class="mailing-envelope" data-testid="tax-banner-address">
+    <p class="recipient-name">{{ accountSummary().accountHolder }}</p>
+    <p class="street-line" data-testid="tax-banner-line1">{{ accountAddress().line1 }}</p>
+    <p class="locality-line" data-testid="tax-banner-locality">
+      {{ accountAddress().city }}, {{ accountAddress().state }} {{ accountAddress().postalCode }}
+    </p>
+  </div>
+
+  <dl class="banner-meta">
+    <div class="meta-row">
+      <dt>Delivery Mode</dt>
+      <dd>{{ accountSummary().taxDeliveryPreference }}</dd>
+    </div>
+    <div class="meta-row">
+      <dt>Servicing Officer</dt>
+      <dd>{{ accountSummary().advisoryContact }} ({{ accountSummary().advisoryPhone }})</dd>
+    </div>
+  </dl>
+</section>

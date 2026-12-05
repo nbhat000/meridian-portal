@@ -1,0 +1,233 @@
+<div class="verification-workspace">
+  <div class="workspace-main">
+    <section class="verification-card" aria-labelledby="verification-page-title">
+      <header class="card-header">
+        <div>
+          <p class="section-eyebrow">Custody Profile Servicing · {{ accountSummary().tier }}</p>
+          <h1 id="verification-page-title" class="page-title">
+            Account &amp; Mailing Address Verification
+          </h1>
+        </div>
+
+        <div class="status-cluster">
+          <span
+            class="status-pill"
+            id="validation-status-pill"
+            data-testid="validation-status-pill"
+            [class.pill-valid]="validationStatus() === 'valid'"
+            [class.pill-validating]="validationStatus() === 'validating'"
+            [class.pill-error]="validationStatus() === 'invalid' || validationStatus() === 'error'"
+          >
+            @switch (validationStatus()) {
+              @case ('valid') {
+                Verified Postal Record
+              }
+              @case ('validating') {
+                Validating Address…
+              }
+              @case ('invalid') {
+                Invalid Address (422)
+              }
+              @case ('error') {
+                Gateway Error (503)
+              }
+              @default {
+                Awaiting Verification
+              }
+            }
+          </span>
+        </div>
+      </header>
+
+      <div class="verified-summary-strip" data-testid="verified-record-summary">
+        <div class="summary-col">
+          <span class="summary-label">Account Holder</span>
+          <strong class="summary-value">{{ accountSummary().accountHolder }}</strong>
+          <span class="summary-sub">{{ accountSummary().email }} · {{ accountSummary().phone }}</span>
+        </div>
+
+        <div class="summary-col">
+          <span class="summary-label">Normalized Preview</span>
+          @if (validatedAddress(); as norm) {
+            <strong class="summary-value" data-testid="normalized-preview-line1">
+              {{ norm.line1 }}
+            </strong>
+            <span class="summary-sub">
+              {{ norm.city }}, {{ norm.state }} {{ norm.postalCode }}
+            </span>
+          } @else {
+            <strong class="summary-value">No active normalization</strong>
+          }
+        </div>
+
+        <div class="summary-col">
+          <span class="summary-label">Verification Token</span>
+          <code
+            class="token-chip mono"
+            id="verification-token-preview"
+            data-testid="verification-token-preview"
+          >
+            {{ verificationToken() || 'none' }}
+          </code>
+          @if (lastSavedAt(); as savedTs) {
+            <span class="summary-sub">Committed {{ savedTs | date: 'MMM d, y, HH:mm' }}</span>
+          }
+        </div>
+      </div>
+
+      @if (devMode) {
+        <div
+          class="jitter-simulator-bar"
+          id="network-jitter-badge"
+          data-testid="network-jitter-badge"
+        >
+          <div class="jitter-title">
+            <span class="jitter-dot"></span>
+            <strong>Network Jitter Simulator:</strong>
+            <span class="mono">{{ jitterProfileLabel() }}</span>
+          </div>
+          <span class="jitter-hint">
+            Even street length or "Slow" = 1400ms · Odd = 200ms · ZIP 99999 = 503 · ZIP 00000 = 422
+          </span>
+        </div>
+      }
+
+      @if (validationError(); as valErr) {
+        <div
+          class="inline-alert alert-error"
+          id="validation-error-banner"
+          data-testid="validation-error-banner"
+          role="alert"
+        >
+          <strong>Postal Validation Failed:</strong>
+          <span>{{ valErr }}</span>
+        </div>
+      }
+
+      @if (saveError(); as svErr) {
+        <div
+          class="inline-alert alert-error"
+          id="save-error-banner"
+          data-testid="save-error-banner"
+          role="alert"
+        >
+          <strong>Save Rejected by Servicing Gateway:</strong>
+          <span>{{ svErr }}</span>
+        </div>
+      }
+
+      @if (saveStatus() === 'saved') {
+        <div
+          class="inline-alert alert-success"
+          id="save-success-banner"
+          data-testid="save-success-banner"
+          role="status"
+        >
+          <strong>Confirmed:</strong>
+          <span>Primary mailing address and downstream tax dispatch records have been updated.</span>
+        </div>
+      }
+
+      <form
+        class="address-form"
+        id="address-verification-form"
+        [formGroup]="addressForm"
+        (ngSubmit)="onSubmitSave()"
+        novalidate
+      >
+        <div class="field-group field-full">
+          <label for="address-line1-input">Street Address (Line 1)</label>
+          <input
+            id="address-line1-input"
+            data-testid="address-line1-input"
+            type="text"
+            formControlName="line1"
+            autocomplete="off"
+            placeholder="e.g. 410 Harborview Plaza"
+          />
+          <span class="field-hint">
+            Background postal validation runs automatically while you type without locking inputs.
+          </span>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group field-city">
+            <label for="address-city-input">City</label>
+            <input
+              id="address-city-input"
+              data-testid="address-city-input"
+              type="text"
+              formControlName="city"
+              autocomplete="off"
+              placeholder="Seattle"
+            />
+          </div>
+
+          <div class="field-group field-state">
+            <label for="address-state-input">State</label>
+            <input
+              id="address-state-input"
+              data-testid="address-state-input"
+              type="text"
+              maxlength="2"
+              formControlName="state"
+              autocomplete="off"
+              placeholder="WA"
+            />
+          </div>
+
+          <div class="field-group field-zip">
+            <label for="address-postal-input">Postal Code</label>
+            <input
+              id="address-postal-input"
+              data-testid="address-postal-input"
+              type="text"
+              formControlName="postalCode"
+              autocomplete="off"
+              placeholder="98101"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            id="review-impact-drawer-btn"
+            data-testid="review-impact-btn"
+            class="btn-secondary"
+            (click)="openConfirmationDrawer()"
+          >
+            Review Filing Impact
+          </button>
+
+          <button
+            type="submit"
+            id="confirm-save-address-btn"
+            data-testid="confirm-save-btn"
+            class="btn-primary"
+          >
+            @if (saveStatus() === 'saving') {
+              Saving Address…
+            } @else {
+              Confirm &amp; Save Address
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <aside class="workspace-sidebar" aria-label="Downstream tax delivery and live servicing feed">
+    <app-tax-delivery-banner />
+    <app-activity-feed [compact]="true" />
+  </aside>
+</div>
+
+<app-confirmation-drawer
+  [open]="drawerOpen()"
+  [currentAddress]="accountAddress()"
+  [candidateAddress]="draftAddress()"
+  [verificationToken]="verificationToken()"
+  (closed)="closeConfirmationDrawer()"
+  (confirmed)="onSubmitSave()"
+/>

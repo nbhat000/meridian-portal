@@ -1,0 +1,150 @@
+<div class="ledger-layout">
+  <div class="ledger-main">
+    <section class="ledger-card" aria-labelledby="tax-ledger-heading">
+      <header class="ledger-header">
+        <div>
+          <p class="section-eyebrow">Regulatory Reporting Vault · 5-Year Custody Archive</p>
+          <h1 id="tax-ledger-heading" class="page-title">Tax Document Ledger</h1>
+        </div>
+
+        <div class="ledger-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Indexed Filings</span>
+            <strong class="metric-value mono" data-testid="tax-ledger-total-count">
+              {{ totalLoaded() }}
+            </strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Active Filings</span>
+            <strong class="metric-value mono">{{ summary().cachedActiveCount }}</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Reported Gross</span>
+            <strong class="metric-value mono">
+              {{ summary().cachedTotalAmount | currency: 'USD' : 'symbol' : '1.0-0' }}
+            </strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="filter-toolbar">
+        <div class="search-wrap">
+          <label for="tax-search-input" class="sr-only">Filter filings</label>
+          <input
+            id="tax-search-input"
+            data-testid="tax-search-input"
+            type="search"
+            [ngModel]="filters().searchQuery"
+            (ngModelChange)="onSearchChange($event)"
+            placeholder="Filter by recipient, document ID, or account mask…"
+          />
+        </div>
+
+        <select
+          id="tax-form-filter"
+          aria-label="Filter by form type"
+          [ngModel]="filters().selectedFormType"
+          (ngModelChange)="onFormTypeChange($event)"
+        >
+          @for (ft of formTypes; track ft) {
+            <option [value]="ft">{{ ft === 'ALL' ? 'All Form Types' : ft }}</option>
+          }
+        </select>
+
+        <select
+          id="tax-year-filter"
+          aria-label="Filter by tax year"
+          [ngModel]="filters().selectedYear"
+          (ngModelChange)="onYearChange($event)"
+        >
+          @for (yr of taxYears; track yr) {
+            <option [value]="yr">{{ yr === 'ALL' ? 'All Tax Years' : yr }}</option>
+          }
+        </select>
+
+        <label class="checkbox-label" for="include-archived-toggle">
+          <input
+            id="include-archived-toggle"
+            type="checkbox"
+            [ngModel]="filters().includeArchived"
+            (ngModelChange)="onIncludeArchivedChange($event)"
+          />
+          <span>Include Archived</span>
+        </label>
+      </div>
+
+      @if (loading()) {
+        <div class="loading-box" data-testid="tax-ledger-loading">
+          Loading 5,000 regulatory filings from custody archive…
+        </div>
+      } @else {
+        @let visibleRows = filteredDocuments;
+
+        <div class="row-count-strip">
+          Showing <strong>{{ visibleRows.length }}</strong> of {{ totalLoaded() }} statements
+        </div>
+
+        <div class="table-scroll-container" data-testid="tax-ledger-table-container">
+          <table class="ledger-table" id="tax-documents-table">
+            <thead>
+              <tr>
+                <th scope="col">Document ID</th>
+                <th scope="col">Year</th>
+                <th scope="col">Form</th>
+                <th scope="col">Recipient</th>
+                <th scope="col">Account / TIN</th>
+                <th scope="col" class="num-col">Reported Amount</th>
+                <th scope="col">Delivery</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="action-col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of visibleRows; track doc.id) {
+                <tr [class.row-archived]="doc.archived">
+                  <td class="mono">{{ doc.id }}</td>
+                  <td>{{ doc.taxYear }}</td>
+                  <td><span class="form-chip mono">{{ doc.formType }}</span></td>
+                  <td class="recipient-cell">{{ doc.recipientName }}</td>
+                  <td class="mono muted-cell">
+                    {{ doc.accountMask }} · {{ doc.recipientTinMasked }}
+                  </td>
+                  <td class="num-col mono">${{ doc.reportedAmount.toFixed(2) }}</td>
+                  <td>{{ doc.deliveryMethod }}</td>
+                  <td>
+                    <span
+                      class="doc-status"
+                      [class.st-issued]="doc.status === 'Issued'"
+                      [class.st-warn]="doc.status === 'Corrected' || doc.status === 'Pending Review'"
+                      [class.st-arch]="doc.archived"
+                    >
+                      {{ doc.status }}
+                    </span>
+                  </td>
+                  <td class="action-col">
+                    @if (!doc.archived) {
+                      <button
+                        type="button"
+                        class="table-archive-btn"
+                        [id]="'archive-doc-' + doc.id"
+                        (click)="archiveRow(doc.id)"
+                      >
+                        Archive
+                      </button>
+                    } @else {
+                      <span class="archived-label">Archived</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+
+  <aside class="ledger-rail" aria-label="Tax mailing destination">
+    <app-tax-delivery-banner />
+  </aside>
+</div>

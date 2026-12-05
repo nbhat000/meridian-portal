@@ -1,0 +1,27 @@
+<div class="toast-region" id="portal-toast-region" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="toast-card"
+      [class.toast-success]="toast.variant === 'success'"
+      [class.toast-warning]="toast.variant === 'warning'"
+      [class.toast-error]="toast.variant === 'error'"
+      data-testid="portal-toast"
+    >
+      <div class="toast-body">
+        <p class="toast-title">{{ toast.title }}</p>
+        @if (toast.detail) {
+          <p class="toast-detail">{{ toast.detail }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        class="toast-dismiss"
+        [id]="'dismiss-' + toast.id"
+        (click)="toastService.dismiss(toast.id)"
+        aria-label="Dismiss notification"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

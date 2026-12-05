@@ -1,0 +1,46 @@
+{
+  "name": "meridian-portal",
+  "version": "2.14.0",
+  "description": "Meridian Financial Services — Client Servicing & Tax Operations Portal",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "npm@12.2.2",
+  "scripts": {
+    "ng": "ng",
+    "mock-api": "node mock-api/server.mjs",
+    "start": "ng serve --proxy-config proxy.conf.json --port 4200",
+    "dev": "concurrently -k -n api,web \"node mock-api/server.mjs\" \"ng serve --proxy-config proxy.conf.json --port 4200\"",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test --watch=false",
+    "test:watch": "ng test",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
+    "@angular/router": "^21.2.0",
+    "@ngrx/effects": "^21.1.1",
+    "@ngrx/entity": "^21.1.1",
+    "@ngrx/store": "^21.1.1",
+    "@ngrx/store-devtools": "^21.1.1",
+    "express": "^5.2.1",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.16.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.2.32",
+    "@angular/cli": "^21.2.32",
+    "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^9.2.5",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}

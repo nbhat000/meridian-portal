@@ -1,0 +1,82 @@
+<div class="portal-shell">
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a routerLink="/verification" class="brand-link" id="portal-brand-link">
+          <span class="brand-monogram" aria-hidden="true">M</span>
+          <div class="brand-copy">
+            <span class="brand-name">Meridian Financial Services</span>
+            <span class="brand-sub">Custody &amp; Tax Operations Portal</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="primary-nav" aria-label="Portal sections">
+        <a
+          routerLink="/verification"
+          routerLinkActive="nav-active"
+          id="nav-verification-link"
+          data-testid="nav-verification"
+          class="nav-link"
+        >
+          Address Verification
+        </a>
+        <a
+          routerLink="/tax-ledger"
+          routerLinkActive="nav-active"
+          id="nav-tax-ledger-link"
+          data-testid="nav-tax-ledger"
+          class="nav-link"
+        >
+          Tax Document Ledger
+          <span class="nav-count mono">5,000</span>
+        </a>
+        <a
+          routerLink="/activity"
+          routerLinkActive="nav-active"
+          id="nav-activity-link"
+          data-testid="nav-activity"
+          class="nav-link"
+        >
+          Activity Feed
+          @if (unreadNotifications() > 0) {
+            <span class="nav-badge" data-testid="header-unread-badge">
+              {{ unreadNotifications() }}
+            </span>
+          }
+        </a>
+      </nav>
+
+      <div class="operator-controls">
+        <div class="account-chip" data-testid="header-account-chip">
+          <span class="holder-name">{{ accountSummary().accountHolder }}</span>
+          <span class="holder-id mono">{{ accountSummary().accountId }}</span>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          data-testid="theme-toggle-btn"
+          class="theme-btn"
+          (click)="toggleTheme()"
+          [attr.aria-label]="'Switch to ' + (theme() === 'light' ? 'dark' : 'light') + ' theme'"
+        >
+          {{ theme() === 'light' ? 'Dark Theme' : 'Light Theme' }}
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main" id="portal-main-content">
+    <router-outlet />
+  </main>
+
+  <footer class="portal-footer">
+    <div class="footer-inner">
+      <span>© 2026 Meridian Financial Services · Institutional Servicing Platform v2.14.0</span>
+      <span>Custody &amp; Tax Servicing Operations · MIT Licensed</span>
+    </div>
+  </footer>
+</div>
+
+<app-toast-container />

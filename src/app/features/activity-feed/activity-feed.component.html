@@ -1,0 +1,93 @@
+<section
+  class="activity-card"
+  [class.activity-compact]="compact"
+  id="live-activity-feed"
+  data-testid="live-activity-feed"
+  aria-labelledby="activity-feed-heading"
+>
+  <header class="feed-header">
+    <div class="feed-title-row">
+      <h2 id="activity-feed-heading" class="feed-title">
+        @if (compact) {
+          Live Custody Feed
+        } @else {
+          Live Servicing &amp; Audit Activity Feed
+        }
+      </h2>
+      <span class="unread-pill" data-testid="activity-unread-count">
+        {{ unreadCount() }} unread
+      </span>
+    </div>
+
+    <div class="feed-meta-row">
+      <span class="live-indicator">
+        <span class="live-dot"></span>
+        Polling 1s · Tick #{{ pollTick }}
+      </span>
+      @if (unreadCount() > 0) {
+        <button
+          type="button"
+          id="mark-all-read-btn"
+          class="link-btn"
+          (click)="markAllRead()"
+        >
+          Mark all read
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="category-tabs" role="tablist" aria-label="Filter activity by category">
+    @for (cat of categories; track cat) {
+      <button
+        type="button"
+        role="tab"
+        class="cat-btn"
+        [id]="'activity-cat-' + cat.toLowerCase()"
+        [attr.aria-selected]="selectedCategory() === cat"
+        [class.cat-active]="selectedCategory() === cat"
+        (click)="selectCategory(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+
+  <ul class="feed-list">
+    @for (item of (compact ? items().slice(0, 4) : items()); track item.id) {
+      <li
+        class="feed-item"
+        [class.item-unread]="item.unread"
+        [attr.data-testid]="'activity-item-' + item.id"
+      >
+        <div class="item-top">
+          <span
+            class="cat-badge"
+            [class.sev-warn]="item.severity === 'warning'"
+            [class.sev-err]="item.severity === 'error'"
+          >
+            {{ item.category }}
+          </span>
+          <span class="item-time mono">{{ item.timestamp | date: 'HH:mm:ss' }}</span>
+        </div>
+
+        <p class="item-title">{{ item.title }}</p>
+        <p class="item-detail">{{ item.detail }}</p>
+
+        <div class="item-footer">
+          <span class="item-actor">{{ item.actor }}</span>
+          <button
+            type="button"
+            class="archive-btn"
+            [id]="'archive-' + item.id"
+            (click)="archive(item.id)"
+          >
+            Archive
+          </button>
+        </div>
+      </li>
+    } @empty {
+      <li class="feed-empty">No active servicing events in this category.</li>
+    }
+  </ul>
+</section>
